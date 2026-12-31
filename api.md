@@ -257,7 +257,7 @@ really built (`kitPlace`, `world`, `indoor` all report themselves) and against t
 ```
 `"captions": false` turns off the engine's own captions, because the scene's overlay draws them in this look. A beat may also set `"pause"` (seconds of silence after it) and `"emotion"` (a Fish Audio voice tag). An optional `"voice": { "provider": "fish", "id": "…" }` fixes the voice for this video.
 
-`"caption"` (optional) changes the caption style: `{ "words": 1 | 2 | 3, "keyColors": ["#ffd21f"], "keyCase": "lower" | "upper", "y": 0.66 }`. Several `keyColors` rotate from caption to caption. Three words only fit when the words are short: use 2 for long sentences. Examples: one word at a time `{ "words": 1 }`; coloured key word per line `{ "words": 3, "keyColors": ["#3fd04b", "#39a7ff", "#ff5fb0", "#ff4a3d", "#ffd21f"] }`; red caps key word `{ "words": 3, "keyColors": ["#ff4a3d"], "keyCase": "upper" }`.
+`"caption"` (optional) changes the caption style: `{ "words": 1 | 2 | 3, "keyColors": ["#ffd21f"], "keyCase": "lower" | "upper", "y": 0.615 }`. Several `keyColors` rotate from caption to caption. Three words only fit when the words are short: use 2 for long sentences. Examples: one word at a time `{ "words": 1 }`; coloured key word per line `{ "words": 3, "keyColors": ["#3fd04b", "#39a7ff", "#ff5fb0", "#ff4a3d", "#ffd21f"] }`; red caps key word `{ "words": 3, "keyColors": ["#ff4a3d"], "keyCase": "upper" }`.
 
 ## Story tricks
 - **A label over a head:** `const tag = sign('DELETE', 2.2, 0.8, '#e0202a', '#fff'); tag.position.set(0, 1.5, 0); tag.rotation.y = Math.PI; c.parts.head.add(tag)`. It faces the way the character faces; for side shots add a second sign turned 180 degrees behind it.

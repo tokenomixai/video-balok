@@ -331,8 +331,8 @@ export function captions(env) {
   ctx.save()
   if (words.length) {
     const keys = new Set((story.keys ?? []).map((w) => w.toLowerCase())), bare = (w) => w.toLowerCase().replace(/[^a-z0-9']/g, '')
-    // story.caption (optional): { words: 1-3 per caption, keyColors: ['#ffd21f', ...] (rotates per line), keyCase: 'upper' | 'lower', y: 0.66 }
-    const cs = story.caption ?? {}, per = cs.words ?? 2, cols = cs.keyColors ?? ['#ffd21f'], up = cs.keyCase === 'upper', cy = cs.y ?? 0.66
+    // story.caption (optional): { words: 1-3 per caption, keyColors: ['#ffd21f', ...] (rotates per line), keyCase: 'upper' | 'lower', y: 0.615 }
+    const cs = story.caption ?? {}, per = cs.words ?? 2, cols = cs.keyColors ?? ['#ffd21f'], up = cs.keyCase === 'upper', cy = cs.y ?? 0.615
     const chunks = []; let cur = []
     for (const w of words) { cur.push(w); if (cur.length >= per || /[.,!?"]$/.test(w.word)) { chunks.push(cur); cur = [] } }
     if (cur.length) chunks.push(cur)
@@ -340,7 +340,7 @@ export function captions(env) {
     const parts = c.map((w) => { const key = keys.has(bare(w.word)), t = w.word.replace(/[.,!?"]/g, ''); return { text: key && up ? t.toUpperCase() : t.toLowerCase(), key } })
     const kc = cols[((env.index ?? 0) * 3 + chunks.indexOf(c)) % cols.length]
     ctx.font = '700 84px Montserrat'; const lebar = parts.reduce((s, q) => s + ctx.measureText(q.text).width, 0) + ctx.measureText(' ').width * (parts.length - 1)
-    const size = Math.floor(84 * Math.min(1, (W * 0.86) / lebar)); ctx.font = `700 ${size}px Montserrat`   // a long caption shrinks until it fits, never runs off the sides
+    const size = Math.floor(84 * Math.min(1, (W * 0.72) / lebar)); ctx.font = `700 ${size}px Montserrat`   // a long caption shrinks until it fits, never runs off the sides
     const sp = ctx.measureText(' ').width, ws = parts.map((q) => ctx.measureText(q.text).width); let x = W / 2 - (ws.reduce((a, b) => a + b, 0) + sp * (parts.length - 1)) / 2
     parts.forEach((q, i) => { edge(q.text, x + ws[i] / 2, H * cy, size, q.key ? kc : '#fff', size / 7); x += ws[i] + sp })
   }

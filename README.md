@@ -2,6 +2,8 @@
 
 Skill untuk membuat video cerita 3D balok vertikal (9:16) lewat Claude Code atau agent lain: tokoh, dunia, suara, caption, dan efek suara. Semua digambar dari kode, tanpa Blender dan tanpa game apa pun.
 
+Panduan lengkap: https://tokenomixai.com/panduan/video-balok
+
 ## Yang dibutuhkan
 
 - Claude Code atau agent lain yang bisa menjalankan perintah

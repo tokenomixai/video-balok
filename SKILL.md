@@ -24,7 +24,7 @@ Aturan ini dari tes nyata memakai model selain Claude. Tanpa aturan ini satu tes
 4. **Perbaikan juga satu hal per tugas.** Lima perbaikan sekaligus membuat model tersendat.
 5. **Pembuka harus besar.** Di adegan pertama tokoh memenuhi lebar layar, bukan berdiri kecil di tengah lantai kosong.
 6. **Teks di dalam adegan** (papan nama, poster) harus terbaca di layar HP dan tidak tertutup caption.
-7. **Teks ajakan di `overlay()`** mulai sekitar 14% dari atas layar, supaya tidak tertutup tampilan aplikasi.
+7. **Zona aman (1080x1920): x 140 sampai 940, y 290 sampai 1248.** Semua caption, teks ajakan, logo, papan nama, dan wajah harus di dalam kotak ini, karena sisanya tertutup tombol dan tulisan Instagram, TikTok, atau Shorts. Caption bawaan sudah di dalam. Jangan menurunkan `caption.y` melewati 0.615.
 8. **Caption hanya dari `captions(env)`**, jadi `story.json` harus berisi `"captions": false`. Kalau tidak, caption muncul dobel.
 
 ### Suara bahasa Indonesia
@@ -123,7 +123,7 @@ Write `scenes/<name>.js`. Read `look.md` (shot rules) and `api.md` (what you can
 
 1. `node render.mjs check` lists the lines and their timing.
 2. `node render.mjs stills <t1,t2,...>` with 3 times per line (near the start, middle and end, in seconds of the whole video). Read `stills/sheet.jpg` yourself and fix what's wrong before showing it:
-   - every face readable, nothing cut off, nobody hidden behind a prop or a caption (the bottom third is for captions)
+   - every face readable, nothing cut off, nobody hidden behind a prop or a caption (captions sit at y 0.615; keep names, logos and faces above them and inside the safe zone)
    - the thing each line talks about is in the picture, and every action it names is visible
    - a `CLIP` line means something passes through something: change the pose or move people at least 4.4 studs apart
    - nobody walks backward or on the spot, nobody stands inside a hedge, fence, wall or prop, no car touches a car or a person, nothing stands between the camera and the subject
