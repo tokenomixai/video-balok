@@ -1,0 +1,17 @@
+All textures here are from Poly Haven (https://polyhaven.com), licence CC0 1.0 (public domain).
+Resized to 512 px; colour maps turned to grey so a part's own colour tints them; *_n.jpg are the normal maps.
+
+grass: https://polyhaven.com/a/sparse_grass
+brick: https://polyhaven.com/a/red_brick
+cobble: https://polyhaven.com/a/patterned_cobblestone
+stone: https://polyhaven.com/a/stone_wall
+planks: https://polyhaven.com/a/wood_planks
+shingle: https://polyhaven.com/a/grey_roof_01
+asphalt: https://polyhaven.com/a/asphalt_04
+snow: https://polyhaven.com/a/snow_01
+tiles: https://polyhaven.com/a/large_grey_tiles
+concrete: https://polyhaven.com/a/concrete_floor_02
+wood: https://polyhaven.com/a/plywood
+fabric: https://polyhaven.com/a/denmin_fabric_02
+sand: https://polyhaven.com/a/sand_01
+sky/day.hdr and trees/*.png: Poly Haven, CC0, as stated by the original author of the engine (see lib/blocky/places.js).
