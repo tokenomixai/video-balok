@@ -64,6 +64,19 @@ Jangan memanggil `S.mood()` atau mengatur `scene.fog` lagi. Panggil `S.L.step(t)
 
 Contoh lengkap yang bisa dijalankan: `scenes/contoh-lokasi.js` (6 kalimat, 6 tempat).
 
+## Titik aman tokoh dan kamera
+
+Angka ini sudah dicoba. Pakai langsung, tidak perlu membaca `lib/` untuk mencari letak perabot. `x` = hasil `S.P.pindah()`.
+
+| Tempat | Letak isi | Tokoh berdiri | Kamera lebar | Kamera dekat, 2 orang atau orang + benda |
+|---|---|---|---|---|
+| `suburb` | trotoar x -3,5 sampai 3,5; rumah dan halaman di kiri; jalan di kanan | x -2 sampai 2, z 5 | `d.cam([x + 1, 4.5, 19], [x, 2.6, 4], 56, null)` | `d.cam([x + 0.4, 4, 14], [x, 2.4, 5], 52, null)` |
+| kit `yard` | bangunan di belakang | x -3 sampai 3, z 5 | `d.camFree([x + 1.4, 5, 21], [x, 2.6, 4], 56, null)` | `d.camFree([x + 0.6, 4.4, 14], [x, 2.8, 5], 52, null)` |
+| `classroom` | papan tulis di dinding belakang; meja di x -6, 0, 6 dengan kursi sampai z 7 | depan bangku: x -3 sampai 3, **z 8**; guru: z -6.4 | `d.camFree([x + 1, 5, 23], [x, 2.6, 7], 50, null)` | `d.camFree([x + 0.4, 3.4, 19], [x, 1.7, 8], 46, null)` |
+| `bedroom` | kasur di kiri belakang, jendela di kanan belakang | x -3 sampai 3, **z 4** | `d.camFree([x + 1.4, 5, 20], [x, 2.6, 2.5], 50, null)` | `d.camFree([x + 0.4, 3.2, 15], [x, 1.7, 4], 46, null)` |
+
+Benda yang ditabrak atau diajak bicara: buat sendiri dengan `box()`, taruh 2,6 langkah di samping tokoh pada z yang sama. Potongan yang hanya berisi benda butuh `d.allowEmpty()`.
+
 ## Resep satu kalimat
 
 1. **Potongan 1, lebar:** tempatnya langsung dikenali. Kamera sekitar 21 langkah dari tokoh, lensa 56 sampai 58, argumen terakhir `null` supaya latarnya tajam.

@@ -3,6 +3,7 @@
 ## 1.1.2
 
 - Suara gratis (Edge) selalu putus untuk kalimat tertentu di kecepatan tertentu. Coba ulang sekarang menggeser kecepatan 1 sampai 6%, jadi kalimat itu ikut jadi.
+- `lokasi.md`: tabel titik aman tokoh dan kamera untuk gang, warung, kelas, dan kamar, supaya model tidak perlu membaca `lib/`.
 
 ## 1.1.1
 
