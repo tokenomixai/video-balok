@@ -478,8 +478,8 @@ function windowOn(parent, x, y, z, w, h, glass = '#bfe3ff') { box(parent, w + 0.
 export function indoor({ kind = 'living', at = [300, 0, 0], seed = 1, wall, floor, night = false } = {}) {
   const R = ROOMS[kind]; if (!R) throw new Error(`indoor: unknown kind "${kind}". Use ${ROOM_KINDS.join(', ')}.`)
   const g = new T.Group(), r = rng(seed), W = wall ?? R.wall, F = floor ?? R.floor, glass = night ? '#1a2248' : '#bfe3ff'; g.position.set(...at)
-  const fl = kind === 'diner' ? new T.MeshStandardMaterial({ map: (() => { const t = tex(256, 256, (c) => { for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { c.fillStyle = (x + y) % 2 ? '#22242c' : '#f4f1e8'; c.fillRect(x * 32, y * 32, 32, 32) } }); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(2, 2); return t })(), roughness: 0.5 }) : mat(F, 0.8)
-  const fm = new T.Mesh(new T.BoxGeometry(26, 0.4, 20), fl); fm.userData.tex = kind === 'classroom' ? 'tiles' : 'planks'; fm.position.y = -0.2; fm.receiveShadow = true; g.add(fm)
+  const fl = kind === 'diner' ? new T.MeshStandardMaterial({ map: (() => { const t = tex(256, 256, (c) => { for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { c.fillStyle = (x + y) % 2 ? '#22242c' : '#f4f1e8'; c.fillRect(x * 32, y * 32, 32, 32) } }); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(4.6, 6); return t })(), roughness: 0.5 }) : mat(F, 0.8)
+  const fm = new T.Mesh(new T.BoxGeometry(60, 0.4, 60), fl); fm.userData.tex = 'planks'; fm.position.set(0, -0.2, 20); fm.receiveShadow = true; g.add(fm)
   const back = box(g, 26, 12, 0.4, W, 0, 6, -10.2); const wl = box(g, 0.4, 12, 20, W, -13.2, 6, 0), wr = box(g, 0.4, 12, 20, W, 13.2, 6, 0), top = box(g, 26.8, 0.4, 20.4, '#f4f1e8', 0, 12.2, 0)
   for (const m of [back, wl, wr, top]) m.castShadow = false
   top.userData.tex = 'none'

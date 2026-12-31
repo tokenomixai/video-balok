@@ -133,6 +133,9 @@ On a character `c`:
 ## Lip-sync
 `const mouth = await loadMouth()` in `create` (reads `voice/mouth.json`, written by `node mouth.mjs` after the voice), then `mouthAt(mouth, globalT)` gives `{ open, wide, round }`.
 
+## Many places in one video
+`S.P = await lokasi(scene, { name: { world | kit | room, ...options } })` in `create()`, then `const x = S.P.pindah('name')` as the first line of a shot. One place is shown at a time, with its own light, fog and frame check. `S.P.tempat.name.root` is its group (add props there, in the place's own coordinates). Several places built by hand instead burn the picture white (each outdoor place has its own sun). Catalogue and recipe: `lokasi.md`.
+
 ## Places
 `world({ kind, theme, seed })` returns `{ root, fog, mood, kind }`. Add `root` to the scene and set `scene.fog = fog`. **Every video picks a kind it has not just used**, so no two videos share a world.
 - `kind: 'suburb'`: family homes with lawns, driveways, fences, trees. Same layout as the street below (pavement x -3.5..3.5, road x 3.5..17.5), but the homes sit 10 studs back and the lawns (x < -3.6) are walkable.

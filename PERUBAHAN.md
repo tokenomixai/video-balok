@@ -1,4 +1,16 @@
-# Perubahan dari versi 3.5.0
+# Perubahan
+
+## 1.1.0
+
+- `lokasi()`: banyak tempat dalam satu video tanpa cahaya menumpuk. Katalog 21 pilihan yang sudah dicek ada di `lokasi.md`.
+- Render menolak video yang lokasinya kurang, dan lokasi yang direncanakan tapi tidak pernah tampil.
+- Contoh baru `scenes/contoh-lokasi.js`: 6 kalimat di 6 tempat.
+- Ruangan dan halaman lebih bersih: dinding polos, lantai utuh, tanpa figuran kaku bawaan kit.
+- `pf.mjs` aman dijalankan bersamaan. Sebelumnya lantai bisa bolong.
+- Salah ketik di file adegan sekarang disebut file dan barisnya.
+- Merender ulang video yang sama tidak lagi ditolak sebagai tempat yang berulang.
+
+## 1.0.0, dibanding Roblox Shorts Skill Suite 3.5.0
 
 - Aturan kerja bertahap di `SKILL.md`, supaya model selain Claude juga bisa menyelesaikan video.
 - `suara.mjs`: suara bahasa Indonesia dari Gemini TTS atau rekaman sendiri, tanpa key ElevenLabs.

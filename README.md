@@ -22,6 +22,29 @@ Buka Claude Code, lalu tulis:
 Pakai skill video-balok. Buat video 20 detik: "Di kota ini, semua orang ..."
 ```
 
+## Lokasi
+
+Satu video memakai beberapa tempat: gang, warung, kelas, kantor, lapangan, kamar, dan lainnya. Semua pilihan yang sudah dicek ada di [lokasi.md](lokasi.md).
+
+![21 pilihan lokasi](lokasi.jpg)
+
+## Memperbarui
+
+```bash
+git -C ~/.claude/skills/video-balok pull
+```
+
+Lalu minta Claude Code: "Perbarui folder kerja video-balok ke versi terbaru."
+
+## Kalau gagal
+
+| Pesan | Artinya |
+|---|---|
+| `PLACES: 1 place(s) ... needs 4` | Lokasinya kurang. Minta tambah tempat dari `lokasi.md` |
+| `loadKit: ... is missing` | Kit belum diunduh. Jalankan `node pf.mjs place <kit-id>` |
+| `SYNTAX in scenes/...` | Salah ketik di baris itu. Minta perbaiki baris itu saja |
+| `CLIP` atau `ISSUE` | Ada yang bertabrakan atau keluar layar di detik itu |
+
 ## Tanpa agent
 
 ```bash

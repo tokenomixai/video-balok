@@ -45,6 +45,7 @@ A character who doesn't move looks broken. Every visible character does at least
 - **Move between places inside the video too:** a 60-second story uses the outdoor world plus 2–3 rooms (a classroom, a diner, a bedroom) or built places.
 - **Colour moods carry the story:** `night` when it gets dark, `danger` (all red) for the monster or the alarm, `memory` (black and white) for a flashback or "as it turns out", `cold` for winter. One mood per shot, set with `state.tone`.
 - **Camera close and low:** the references put the character at half the frame height or more, shot from chest height looking slightly up. A small person in a big empty frame reads as a toy set.
+- **How many places, which ones and how to switch between them:** `lokasi.md`.
 - **Dress each indoor place** with 6–10 things that belong there (a board, desks, a poster with words on it, a clock, windows) and one thing only this story has.
 - **Signs and posters carry facts.** Put the rule or a joke on a sign the camera can read. Make the words fit: text wider than the sign is cut off without a warning, so use a smaller font or shorter words.
 - **Light follows the story:** bright day for normal life, `dusk` from the moment things go wrong, the `night` theme for a story that happens at night, and night fog for one scene that goes dark (see api.md).
@@ -52,10 +53,10 @@ A character who doesn't move looks broken. Every visible character does at least
 - Nothing floats, slides or passes through anything unless the rule makes it.
 
 ## Captions
-- **One or two words at a time,** lowercase, low in the frame (66 % of the height), white with a dark edge.
+- **One or two words at a time,** lowercase, at 61.5 % of the height, inside the safe zone, white with a dark edge.
 - **Key words in yellow:** the rule's thing every time it's said, names, numbers, the peak word of a line. List them in `story.json` under `keys`.
 - **Counted numbers go big** at the top of the frame for the moment they're said (3, 6, 60, 200). The number covers the top 30 % of the frame, so frame the subject below it.
-- Keep faces and the main thing out of the caption band (60–72 % of the height).
+- Keep faces and the main thing out of the caption band (58–65 % of the height).
 
 ## Sound
 The voice and one music track from the first frame, the music well under the voice (`musicVolume` 0.12).

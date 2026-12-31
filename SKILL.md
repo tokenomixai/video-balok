@@ -3,7 +3,7 @@ name: video-balok
 description: Buat video cerita pendek 3D balok (9:16) dari satu ide, lengkap dengan suara, caption, dan efek suara. Pakai saat orang minta video balok, cerita "Di kota ini...", video cerita ala game balok untuk Reels, TikTok, atau Shorts, atau minta memperbaiki dan merender ulang video seperti itu. Use when someone asks for a blocky 3D story short.
 ---
 
-# Video balok (versi 1.0)
+# Video balok (versi 1.1)
 
 A vertical story short in a blocky game world: block avatars with pixel faces that lip-sync, a world that is different every time (suburb, meadow, town square, shop street, rooms, or a place built from a free 3D kit), people walking and cars driving, word captions, a kid's voice, music and sound effects. Everything is drawn in code by the three.js engine in `template/`. The person needs no Roblox Studio, no Blender and no coding.
 
@@ -16,16 +16,19 @@ The person only makes choices. You run every command and write every file. Expla
 Aturan ini dari tes nyata memakai model selain Claude. Tanpa aturan ini satu tes habis 25 menit tanpa menulis satu file pun.
 
 1. **Jangan menulis seluruh video dalam satu jawaban.** Kerjakan 2-3 kalimat naskah per tahap: tulis file, cek gambar, lanjut ke tahap berikutnya.
-   - Tahap 1: kerangka `scenes/<nama>.js`, semua tokoh, dan adegan kalimat 1-2.
+   - Tahap 1: kerangka `scenes/<nama>.js`, semua tokoh, semua tempat lewat `lokasi()`, dan adegan kalimat 1-2.
    - Tahap berikutnya: isi 2-3 kalimat lagi. Adegan yang sudah jadi jangan ditulis ulang.
    - Tahap terakhir: kalimat penutup, lalu render.
-2. **Baca secukupnya.** Untuk menulis adegan cukup `api.md`, `scenes/example-game.js`, dan file adegan yang sedang dikerjakan. Jangan membaca isi `lib/`.
+2. **Baca secukupnya.** Untuk menulis adegan cukup `lokasi.md`, `api.md`, `scenes/contoh-lokasi.js`, dan file adegan yang sedang dikerjakan. Jangan membaca isi `lib/`.
 3. **Cek gambar tiap tahap:** `node render.mjs stills <detik,...>` lalu buka `stills/sheet.jpg`. Perbaiki paling banyak 3 kali per tahap.
 4. **Perbaikan juga satu hal per tugas.** Lima perbaikan sekaligus membuat model tersendat.
 5. **Pembuka harus besar.** Di adegan pertama tokoh memenuhi lebar layar, bukan berdiri kecil di tengah lantai kosong.
 6. **Teks di dalam adegan** (papan nama, poster) harus terbaca di layar HP dan tidak tertutup caption.
 7. **Zona aman (1080x1920): x 140 sampai 940, y 290 sampai 1248.** Semua caption, teks ajakan, logo, papan nama, dan wajah harus di dalam kotak ini, karena sisanya tertutup tombol dan tulisan Instagram, TikTok, atau Shorts. Caption bawaan sudah di dalam. Jangan menurunkan `caption.y` melewati 0.615.
-8. **Caption hanya dari `captions(env)`**, jadi `story.json` harus berisi `"captions": false`. Kalau tidak, caption muncul dobel.
+8. **Banyak lokasi, wajib.** Baca `lokasi.md` sebelum menulis adegan. Video 25 detik butuh 4 tempat berbeda, dan `render.mjs` menolak kalau kurang. Pasang semua tempat dengan `lokasi()`, tiru pola `scenes/contoh-lokasi.js`.
+9. **Tiap kalimat minimal 2 potongan gambar:** lebar supaya tempatnya terlihat, lalu dekat ke wajah atau benda.
+10. **Kalau muncul `SYNTAX in scenes/...`,** perbaiki baris yang disebut saja. Jangan menulis ulang filenya.
+11. **Caption hanya dari `captions(env)`**, jadi `story.json` harus berisi `"captions": false`. Kalau tidak, caption muncul dobel.
 
 ### Suara bahasa Indonesia
 
@@ -57,7 +60,7 @@ Do the steps in order. A step marked **STOP** ends your turn: show the thing, as
 
 ### 1. Set up (first time only)
 
-The workspace is the folder `video-balok` in the person's home folder (`~/video-balok` on Mac, `%USERPROFILE%\video-balok` on Windows). If it already has `node_modules` and `setup.mjs`, **compare its `VERSION` file with this skill's `template/VERSION`**. The same: skip to step 2. Missing or different (the person updated the skill): update the workspace first: copy every file from `template/` over the workspace, **replacing** what is there, except `story.json`, `.env`, `history.json` and the folders `scenes/`, `voice/`, `out/`, `stills/` and `models/` (those are the person's). Then run `node setup.mjs` (step 3) and continue. Say "Updated your workspace to the new version". Without this the old engine stays and none of the fixes apply.
+The workspace is the folder `video-balok` in the person's home folder (`~/video-balok` on Mac, `%USERPROFILE%\video-balok` on Windows). If it already has `node_modules` and `setup.mjs`, **compare its `VERSION` file with this skill's `template/VERSION`**. The same: skip to step 2. Missing or different (the person updated the skill): update the workspace first: copy every file from `template/` over the workspace, **replacing** what is there, except `story.json`, `.env`, `history.json` and the folders `scenes/`, `voice/`, `out/`, `stills/` and `models/` (those are the person's; still copy the example scenes `contoh-lokasi.js`, `example-game.js` and `balloons.js`). Then run `node setup.mjs` (step 3) and continue. Say "Updated your workspace to the new version". Without this the old engine stays and none of the fixes apply.
 
 1. **Node.js.** Run this skill's Node check, which installs Node.js for this user only when the computer has none (no admin needed):
    - Mac or Linux: `bash <this skill>/template/install/node.sh`
@@ -107,7 +110,7 @@ Write `story.json` in the workspace: copy the shape of the template's `story.jso
 
 Tell the person in 5–8 lines, then build without waiting:
 - **The cast:** each character's look in a few words (skin, top, trousers, hair, size). Every character gets one strong colour. Never the example's kids or outfits.
-- **The places:** run `node render.mjs history` to see recent videos. Give every line a place the story asks for. Build each one, in this order:
+- **The places:** run `node render.mjs history` to see recent videos. Give every line a place the story asks for (how many, and a checked catalogue: `lokasi.md`; `lokasi.jpg` shows them). Build them all with `lokasi()`, in this order:
   1. **A kit** (`kit:<kit-id>`): `node pf.mjs kits <words>` lists Polyfork's ~55 free themed kits (hospital, cafe, school, farm, campground, coast, airport, stadium, pirate cove, medieval village, little tokyo, new york city...). `node pf.mjs place <kit-id>` fetches it; `kitPlace({ kit, mode: 'room' | 'yard', seed })` builds it (api.md, "Places from kits").
   2. **A world** (`world:<kind>`): `suburb`, `meadow`, `plaza` or `city`, with the story's own houses and cars.
   3. **A room** (`room:<kind>`): `living`, `classroom`, `diner`, `library`, `bedroom`.
@@ -119,11 +122,12 @@ Tell the person in 5–8 lines, then build without waiting:
 
 ### 6. Build and check (STOP)
 
-Write `scenes/<name>.js`. Read `look.md` (shot rules) and `api.md` (what you can call) first, and start from `scenes/example-game.js` (the game layer, shot presets, effects) and `scenes/balloons.js` for the pattern: the world is built once in `create`, and `update` has one block per line with 2–3 sub-shots cut on spoken words. Copy its helpers, never its story, cast or places. Point every beat's `"scene"` at your file.
+Write `scenes/<name>.js`. Read `look.md` (shot rules) and `api.md` (what you can call) first, and start from `scenes/contoh-lokasi.js` (many places, the shape every new video follows) and `scenes/example-game.js` (the game layer, shot presets, effects): the world is built once in `create`, and `update` has one block per line with 2–3 sub-shots cut on spoken words. Copy its helpers, never its story, cast or places. Point every beat's `"scene"` at your file.
 
 1. `node render.mjs check` lists the lines and their timing.
 2. `node render.mjs stills <t1,t2,...>` with 3 times per line (near the start, middle and end, in seconds of the whole video). Read `stills/sheet.jpg` yourself and fix what's wrong before showing it:
    - every face readable, nothing cut off, nobody hidden behind a prop or a caption (captions sit at y 0.615; keep names, logos and faces above them and inside the safe zone)
+   - every point of the checklist in `lokasi.md` ("Cek kebersihan")
    - the thing each line talks about is in the picture, and every action it names is visible
    - a `CLIP` line means something passes through something: change the pose or move people at least 4.4 studs apart
    - nobody walks backward or on the spot, nobody stands inside a hedge, fence, wall or prop, no car touches a car or a person, nothing stands between the camera and the subject

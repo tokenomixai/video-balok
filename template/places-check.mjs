@@ -17,9 +17,17 @@ export const readHistory = () => { try { return JSON.parse(fs.readFileSync(HISTO
 const lineSet = (lines) => { const s = new Set(); for (const l of lines ?? []) { const m = String(l).match(/^(\d+)\s*-\s*(\d+)$/); if (m) for (let i = +m[1]; i <= +m[2]; i++) s.add(i); else if (+l) s.add(+l) } return s }
 const label = (p) => [p.build, p.theme, p.seed != null ? `seed ${p.seed}` : null].filter(Boolean).join(' · ')
 
+/** How many different places a video of this length needs: one for about every 7 seconds, 2 to 6. A clip under 12 s may have one. */
+export const placesNeeded = (seconds) => (seconds < 12 ? 1 : Math.min(6, Math.max(2, Math.round(seconds / 7))))
+
 /** Checks the story's place plan against what the scene built. Returns { errors: [], notes: [] }. */
-export function checkPlaces(story, built, models, beats) {
+export function checkPlaces(story, built, models, beats, seconds = 0) {
   const errors = [], notes = []
+  const need = placesNeeded(seconds), kinds = new Set((story.places ?? []).map((p) => (p.build === 'hand' ? `hand:${p.name}` : p.build)))
+  if (!story.example && kinds.size < need) {
+    if (String(story.onePlace ?? '').trim().length >= 12) notes.push(`${kinds.size} place(s) for ${seconds.toFixed(0)} s, allowed (onePlace: ${story.onePlace})`)
+    else errors.push(`${kinds.size} place(s) for a ${seconds.toFixed(0)} s video: it needs ${need} different ones, or it looks plain. Pick more from lokasi.md and show them with lokasi() (only if the person wants one place: "onePlace": "<why>" in story.json)`)
+  }
   const places = story.places ?? []
   if (!places.length) { errors.push('story.json has no "places": write the place plan (SKILL.md, step "The places"): every line gets a place, each built from a kit, a world or a room') ; return { errors, notes } }
   const covered = new Set(); for (const p of places) for (const i of lineSet(p.lines)) covered.add(i)
@@ -42,7 +50,7 @@ const isExample = (story) => story.example && (story.beats ?? []).every((b) => b
 export function checkRepeat(story, built, models, root) {
   const errors = [], notes = []
   if (isExample(story)) return { errors, notes: ['the shipped example: history not checked'] }
-  const recent = readHistory().filter((h) => h.project !== root).slice(-8)
+  const recent = readHistory().filter((h) => h.project !== root && h.title !== story.title).slice(-8) // the same title is this video rendered again
   if (!recent.length) return { errors, notes: ['first video in the history'] }
   for (const p of built) for (const h of recent) if (h.places?.some((q) => q.build === p.build && (q.theme ?? null) === (p.theme ?? null) && q.seed === p.seed)) errors.push(`${label(p)} is the same place, theme and seed as "${h.title}": change the seed, the theme or the place`)
   const first = (s, b) => { const p = (s.places ?? [])[0]; return p ? b.find((x) => x.build === p.build) ?? { build: p.build } : b[0] }

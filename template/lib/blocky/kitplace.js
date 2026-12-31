@@ -63,9 +63,9 @@ export function kitPlace({ kit, mode = 'room', seed = 1, at = [0, 0, 0], size, t
   // ---- ground: the kit's tiles (lowered so their top is y 0, where people stand), on a base so no gap shows
   const tiles = room ? R.floor : (R.ground?.length ? R.ground : R.floor), tile = tiles?.length ? pick(r, tiles) : null
   const x0 = room ? -W / 2 : -W / 2 - 2 * G, x1 = -x0, z0 = -D / 2, z1 = room ? D / 2 + G : D / 2 + 3 * G
-  if (tile) { const ts = (modelInfo(tile).size_m?.x ?? 2) * S, th = (modelInfo(tile).size_m?.y ?? 0.05) * S, alt = tiles.length > 1 && r() < 0.5 ? tiles.find((t) => t !== tile && Math.abs((modelInfo(t).size_m?.x ?? 0) * S - ts) < 0.1) : null
-    for (let x = x0 + ts / 2; x < x1; x += ts) for (let z = z0 + ts / 2; z < z1; z += ts) put(root, alt && (Math.round((x + z) / ts) % 5 === 0) ? alt : tile, x, z, 0, -th, used) }
-  const base = plain(room ? W + 1 : 900, 0.4, room ? D + G + 1 : 900, room ? mid : TH.grass, 0, tile ? -0.6 : -0.2, room ? G / 2 : 0, room ? 'tiles' : 'grass'); base.castShadow = false
+  if (tile) { const ts = (modelInfo(tile).size_m?.x ?? 2) * S, th = (modelInfo(tile).size_m?.y ?? 0.05) * S
+    for (let x = x0 + ts / 2; x < x1; x += ts) for (let z = z0 + ts / 2; z < z1; z += ts) put(root, tile, x, z, 0, -th, used) }
+  const base = plain(room ? W + 1 : 900, 0.4, room ? D + G + 1 : 900, room ? mid : TH.grass, 0, tile ? -0.6 : -0.2, room ? G / 2 : 0, room ? 'planks' : 'grass'); base.castShadow = false
 
   if (room) {
     // ---- walls: back + two sides of the kit's wall modules (some glazed), or plain painted walls
@@ -76,11 +76,11 @@ export function kitPlace({ kit, mode = 'room', seed = 1, at = [0, 0, 0], size, t
       for (let i = 0; i < nz; i++) { wallAt(-W / 2, -D / 2 + G * (i + 0.5), Math.PI / 2); wallAt(W / 2, -D / 2 + G * (i + 0.5), -Math.PI / 2) }
     } else {
       const wc = pick(r, pal.slice(0, 4).length ? pal.slice(0, 4) : ['#e6eaed'])
-      plain(W, wh, 0.4, wc, 0, wh / 2, -D / 2, 'concrete'); for (const s of [-1, 1]) plain(0.4, wh, D, wc, s * W / 2, wh / 2, 0, 'concrete')
+      plain(W, wh, 0.4, wc, 0, wh / 2, -D / 2, 'none'); for (const s of [-1, 1]) plain(0.4, wh, D, wc, s * W / 2, wh / 2, 0, 'none')
     }
     // vertical shots see high up: a painted band over the kit's 3 m walls, a trim line, and a bright ceiling at 14 studs
     const H = 14, band = pal[Math.min(2, pal.length - 1)] ?? mid, ceil = new T.MeshStandardMaterial({ color: light, roughness: 0.9, emissive: light, emissiveIntensity: 0.22 })
-    plain(W + 0.4, H - wh, 0.3, band, 0, wh + (H - wh) / 2, -D / 2 - 0.25, 'concrete'); for (const s of [-1, 1]) plain(0.3, H - wh, D, band, s * (W / 2 + 0.25), wh + (H - wh) / 2, 0, 'concrete')
+    plain(W + 0.4, H - wh, 0.3, band, 0, wh + (H - wh) / 2, -D / 2 - 0.25, 'none'); for (const s of [-1, 1]) plain(0.3, H - wh, D, band, s * (W / 2 + 0.25), wh + (H - wh) / 2, 0, 'none')
     plain(W, 0.35, 0.5, mid, 0, wh + 0.18, -D / 2 + 0.05, 'none').castShadow = false
     const shell = new T.Mesh(new T.BoxGeometry(W + 1.2, H + 1.2, D + 60), new T.MeshStandardMaterial({ color: light, roughness: 0.9, side: T.BackSide, emissive: light, emissiveIntensity: 0.25 }))
     shell.position.set(0, H / 2 - 0.3, 30 - 0.4); shell.userData.tex = 'none'; shell.userData.shell = true; root.add(shell) // so a camera standing back never sees the sky

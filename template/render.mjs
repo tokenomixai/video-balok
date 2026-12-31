@@ -89,6 +89,7 @@ if (cmd === 'preview') {
   }
   await page.waitForFunction(() => window.READY || window.FAILED, { timeout: 120000 })
   const failed = await page.evaluate(() => window.FAILED)
+  if (failed && /SyntaxError/.test(failed)) for (const x of fs.readdirSync(path.join(ROOT, 'scenes')).filter((x) => x.endsWith('.js'))) { const c = spawnSync(process.execPath, ['--check', path.join(ROOT, 'scenes', x)], { encoding: 'utf8' }); if (c.status) console.error(`SYNTAX in scenes/${x}:\n${c.stderr.split('\n').slice(0, 4).join('\n')}`) }   // the browser does not say which file and line
   if (failed) { console.error(failed); await browser.close(); server.close(); process.exit(1) }
 
   const [DUR, FPS, BEATS] = await page.evaluate(() => [window.DUR, window.FPS, window.BEATS])
@@ -96,7 +97,7 @@ if (cmd === 'preview') {
   const story = JSON.parse(fs.readFileSync(path.join(ROOT, 'story.json'), 'utf8'))
   // the place plan and the history: what the scene really built, against what the story says and the recent videos
   const [built, usedModels] = await page.evaluate(() => [window.FK_PLACES ?? [], [...(window.FK_MODELS ?? [])]])
-  const pc = checkPlaces(story, built, usedModels, BEATS.length), rc = checkRepeat(story, built, usedModels, ROOT), placeErrors = [...pc.errors, ...rc.errors]
+  const pc = checkPlaces(story, built, usedModels, BEATS.length, DUR), rc = checkRepeat(story, built, usedModels, ROOT), placeErrors = [...pc.errors, ...rc.errors]
   for (const n of [...pc.notes, ...rc.notes]) console.log(`places: ${n}`)
   for (const e of placeErrors) console.log(`PLACES: ${e}`)
   if (cmd === 'video' && placeErrors.length) { console.log('REFUSED: fix the place plan above (or pick other places), then render again.'); await browser.close(); server.close(); process.exit(1) }
@@ -153,7 +154,9 @@ if (cmd === 'preview') {
     { const t0 = Date.now(); let bad = []; console.log('checking every frame before drawing (nothing is drawn yet; usually under 2 minutes)...')
       for (let n0 = 0; n0 < N; n0 += 300) { bad = bad.concat(await page.evaluate((a, b) => window.checkFrames(a, b), n0, Math.min(N, n0 + 300))); process.stdout.write(`\rchecking ${Math.round((Math.min(N, n0 + 300) / N) * 100)}%`) }
       for (const [n, issues] of bad) { const b = BEATS.filter((x) => x.start <= n / FPS + 1e-6).pop(); clips.push({ t: n / FPS, beat: (b?.index ?? 0) + 1, issues }) }
-      if (!bad.length) console.log(`\rchecked ${N} frames in ${((Date.now() - t0) / 1000).toFixed(0)} s: clean`) }
+      const shown = until < DUR ? null : await page.evaluate(() => (window.FK_SHOWN ? [...window.FK_SHOWN] : null)), unseen = shown ? (story.places ?? []).filter((p) => p.build !== 'hand' && !shown.includes(p.build)) : []
+      if (unseen.length) clips.push({ t: 0, beat: 1, issues: unseen.map((p) => `PLACE "${p.name}" (${p.build}) is in story.json but no shot shows it: call pindah() for it`) })
+      if (!bad.length && !unseen.length) console.log(`\rchecked ${N} frames in ${((Date.now() - t0) / 1000).toFixed(0)} s: clean`) }
     // 2b. the picture in 10-second pieces (out/.pieces). A render that was stopped (the computer slept, the session
     // restarted, the agent ran out of time) carries on from the last finished piece when the same command runs again;
     // any change to the story, the voice timing, the scenes or the engine starts it afresh.
@@ -197,7 +200,7 @@ if (cmd === 'preview') {
     // collisions block the video: nothing may pass through anything. Group frames with the same problems.
     if (clips.length) {
       fs.rmSync(pictureFile, { force: true })
-      console.log(`\nREFUSED: ${clips.length} frame(s) have parts passing through each other or the floor. Fix them, check with stills, render again.`)
+      console.log(`\nREFUSED: ${clips.length} frame(s) have a problem (listed below). Fix them, check with stills, render again.`)
       let last = ''
       for (const c of clips) { const k = c.beat + c.issues.join('|'); if (k !== last) console.log(`CLIP at ${c.t.toFixed(2)}s (beat ${c.beat}): ${c.issues.join('; ')}`); last = k }
       process.exitCode = 1

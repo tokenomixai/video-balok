@@ -28,6 +28,8 @@ const size = (s) => (s ? `${s.x}x${s.y}x${s.z} m` : '')
 const opt = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null }
 const words = process.argv.slice(3).filter((w, i, a) => !w.startsWith('--') && !(a[i - 1] ?? '').startsWith('--'))
 const index = () => (fs.existsSync(path.join(DIR, 'index.json')) ? JSON.parse(fs.readFileSync(path.join(DIR, 'index.json'), 'utf8')) : {})
+// read again right before writing, then swap the file in: several `pf.mjs` commands may run at the same time
+const saveIndex = (added) => { const f = path.join(DIR, 'index.json'), tmp = `${f}.${process.pid}`; fs.writeFileSync(tmp, JSON.stringify({ ...index(), ...added }, null, 1)); fs.renameSync(tmp, f) }
 
 const cmd = process.argv[2]
 if (cmd === 'search') {
@@ -42,7 +44,7 @@ if (cmd === 'search') {
   const d = await get(`${API}/kits/${words[0]}`)
   console.log(d.title ?? words[0]); for (const p of d.parts ?? d.assets ?? []) console.log(`  ${p.id.padEnd(44)} ${p.title} · ${p.class ?? ''} · ${p.triangles} tris`)
 } else if (cmd === 'get') {
-  fs.mkdirSync(DIR, { recursive: true }); const idx = index()
+  fs.mkdirSync(DIR, { recursive: true }); const idx = {}
   for (const id of words) {
     const a = await get(`${API}/assets/${id}`), f = path.join(DIR, `${id}.glb`)
     if (!fs.existsSync(f)) fs.writeFileSync(f, await get(a.download?.glb ?? `https://polyfork.dev/cdn/${id}.glb`, 'buf'))
@@ -50,7 +52,7 @@ if (cmd === 'search') {
     console.log(`got ${id} · ${a.title} · ${size(a.size_m)}${Object.keys(a.rigged_parts ?? {}).length ? ' · moving parts: ' + Object.keys(a.rigged_parts).join(', ') : ''}`)
     await sleep(250)
   }
-  fs.writeFileSync(path.join(DIR, 'index.json'), JSON.stringify(idx, null, 1))
+  saveIndex(idx)
 } else if (cmd === 'place') {
   // A whole place from one kit: every usable part, sorted into what it is for, so kitPlace() can lay it out.
   const kid = words[0]; if (!kid) { console.log('node pf.mjs place <kit-id>   (find kits with: node pf.mjs kits <words>)'); process.exit(1) }
@@ -65,6 +67,7 @@ if (cmd === 'search') {
   for (const p of parts) {
     const s = p.size_m ?? {}, lo = Math.min(s.x ?? 0, s.z ?? 0), hi = Math.max(s.x ?? 0, s.z ?? 0), t = p.title ?? ''
     if (['character', 'attachment', 'hand', 'terrain'].includes(p.class) || SKIP.test(t) || !s.y) continue
+    if (p.class === 'animal' && s.y > 1.1 && s.z < 0.6 && s.x > 0.85 * s.y) continue // the kit's people stand stiff with their arms out: extras come from life()
     if (s.y <= 0.15 && Math.abs(s.x - s.z) < 0.1 && s.x >= 0.9 && s.x <= 4.1) { (GROUND.test(t) ? roles.ground : roles.floor).push(p.id); continue } // square tiles, 1 / 2 / 4 m
     if (s.y <= 0.15) continue // decals, mats and thin bits
     if (lo <= 0.4 && hi >= 1.9 && hi <= 4.1 && s.y >= 2.3 && WALL.test(t)) { (/glaz|window|glass/i.test(t) ? roles.window : roles.wall).push(p.id); continue }
@@ -74,16 +77,16 @@ if (cmd === 'search') {
     if (p.class === 'building') { if (lo >= 2.5 && hi <= 30) roles.building.push(p.id); continue }
     if (hi > 5 || s.y > 6) continue // too big to be a prop
     if (hi < 0.45 && s.y < 0.5) { roles.small.push(p.id); continue } // cups, bowls, books: they go on tables
-    if (OUT.test(t)) roles.outside.push(p.id); else if (IN.test(t)) roles.inside.push(p.id); else { roles.inside.push(p.id); roles.outside.push(p.id) }
+    if (OUT.test(t) && !/cupboard|cabinet|\blab\b|wall bars|climbing rope/i.test(t)) roles.outside.push(p.id); else if (IN.test(t)) roles.inside.push(p.id); else { roles.inside.push(p.id); roles.outside.push(p.id) }
   }
   const all = [...new Set(Object.values(roles).flat())]
-  fs.mkdirSync(path.join(DIR, 'kits'), { recursive: true }); const idx = index()
+  fs.mkdirSync(path.join(DIR, 'kits'), { recursive: true }); const idx = {}, had = index()
   for (const id of all) {
     const p = parts.find((x) => x.id === id), f = path.join(DIR, `${id}.glb`)
     if (!fs.existsSync(f)) { fs.writeFileSync(f, await get(p.download?.glb ?? `https://polyfork.dev/cdn/${id}.glb`, 'buf')); await sleep(150) }
-    idx[id] ??= { title: p.title, class: p.class, kit: kid, size_m: p.size_m, rigged: p.rigged_parts ?? {}, night: p.night ?? null }
+    idx[id] = had[id] ?? { title: p.title, class: p.class, kit: kid, size_m: p.size_m, rigged: p.rigged_parts ?? {}, night: p.night ?? null }
   }
-  fs.writeFileSync(path.join(DIR, 'index.json'), JSON.stringify(idx, null, 1))
+  saveIndex(idx)
   const out = { id: kid, title: k.title, palette: k.usage?.palette ?? [], roles }
   fs.writeFileSync(path.join(DIR, 'kits', `${kid}.json`), JSON.stringify(out, null, 1))
   console.log(`${k.title}: ${all.length} parts in models/ (models/kits/${kid}.json)`)
