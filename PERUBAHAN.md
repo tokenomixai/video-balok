@@ -1,5 +1,11 @@
 # Perubahan
 
+## 1.1.1
+
+- Suara gratis (Edge) yang putus di tengah sekarang dicoba ulang sendiri sampai 8 kali.
+- Aturan kerja baru: tulis file adegan segera setelah membaca, jangan merancang semuanya dulu.
+- Angka besar di layar turun sedikit supaya masuk zona aman.
+
 ## 1.1.0
 
 - `lokasi()`: banyak tempat dalam satu video tanpa cahaya menumpuk. Katalog 21 pilihan yang sudah dicek ada di `lokasi.md`.

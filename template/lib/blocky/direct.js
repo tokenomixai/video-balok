@@ -344,7 +344,7 @@ export function captions(env) {
     const sp = ctx.measureText(' ').width, ws = parts.map((q) => ctx.measureText(q.text).width); let x = W / 2 - (ws.reduce((a, b) => a + b, 0) + sp * (parts.length - 1)) / 2
     parts.forEach((q, i) => { edge(q.text, x + ws[i] / 2, H * cy, size, q.key ? kc : '#fff', size / 7); x += ws[i] + sp })
   }
-  if (state.big) edge(state.big, W / 2, H * 0.2, 300, '#fff', 30)
+  if (state.big) edge(state.big, W / 2, H * 0.235, 300, '#fff', 30)
   ctx.restore()
   banner(ctx, W, state.issues)
 }

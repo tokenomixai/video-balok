@@ -20,6 +20,7 @@ Aturan ini dari tes nyata memakai model selain Claude. Tanpa aturan ini satu tes
    - Tahap berikutnya: isi 2-3 kalimat lagi. Adegan yang sudah jadi jangan ditulis ulang.
    - Tahap terakhir: kalimat penutup, lalu render.
 2. **Baca secukupnya.** Untuk menulis adegan cukup `lokasi.md`, `api.md`, `scenes/contoh-lokasi.js`, dan file adegan yang sedang dikerjakan. Jangan membaca isi `lib/`.
+   **Tulis filenya dalam satu atau dua langkah setelah membaca.** Jangan merancang seluruh adegan di kepala dulu: jawaban yang terlalu panjang bisa terputus dan hasilnya hilang. File yang belum sempurna diperbaiki setelah gambarnya terlihat.
 3. **Cek gambar tiap tahap:** `node render.mjs stills <detik,...>` lalu buka `stills/sheet.jpg`. Perbaiki paling banyak 3 kali per tahap.
 4. **Perbaikan juga satu hal per tugas.** Lima perbaikan sekaligus membuat model tersendat.
 5. **Pembuka harus besar.** Di adegan pertama tokoh memenuhi lebar layar, bukan berdiri kecil di tengah lantai kosong.

@@ -84,7 +84,17 @@ async function elevenTts(text, voice, speed) {
   if (cur) words.push([cur, ws, we])
   return { audio: Buffer.from(d.audio_base64, 'base64'), words }
 }
+/** The Edge service sometimes closes the stream halfway; the same line works a moment later. */
 async function freeTts(text, voice, speed = 1) {
+  for (let n = 1; ; n++) {
+    try { return await freeOnce(text, voice, speed) } catch (e) {
+      if (n === 8) die(`NETWORK: the free voice failed 8 times (${e.message}). Check the internet connection and try again, or use Fish Audio or ElevenLabs with a key.`)
+      console.log(`The free voice was cut off, trying again (${n} of 7)`)
+      await new Promise((r) => setTimeout(r, Math.min(n * 1000, 4000)))
+    }
+  }
+}
+async function freeOnce(text, voice, speed) {
   let mod
   try { mod = await import('msedge-tts') } catch { die('NOT_SET_UP: the free voice package is missing. In the workspace folder run: node setup.mjs') }
   const tts = new mod.MsEdgeTTS()
@@ -98,9 +108,9 @@ async function freeTts(text, voice, speed = 1) {
     await new Promise((res, rej) => { audioStream.on('data', (c) => chunks.push(c)); audioStream.on('end', res); audioStream.on('close', res); audioStream.on('error', rej) })
     const bounds = []
     for (const m of meta) { try { for (const x of JSON.parse(m).Metadata || []) if (x.Type === 'WordBoundary') bounds.push([x.Data.text.Text, x.Data.Offset / 1e7, (x.Data.Offset + x.Data.Duration) / 1e7]) } catch {} }
-    if (!chunks.length) die('NETWORK: the free voice returned no audio. Check the internet connection and try again.')
+    if (!chunks.length) throw new Error('no audio came back')
     return { audio: Buffer.concat(chunks), words: alignTokens(text, bounds) }
-  } catch (e) { die(`NETWORK: the free voice failed (${e.message}). Try again, or use Fish Audio or ElevenLabs with a key.`) } finally { try { tts.close() } catch {} }
+  } finally { try { tts.close() } catch {} }
 }
 /** The free voice times bare words ("town"); captions need the written tokens ("town,"). Null when they don't line up. */
 function alignTokens(text, bounds) {
