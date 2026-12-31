@@ -63,7 +63,7 @@ async function gemini(kalimat, opsi) {
     const m = l.match(/^\s*(GEMINI_API_KEY)\s*=\s*["']?([^"'\s]+)/); if (m) process.env[m[1]] ??= m[2]
   }
   if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY belum ada di file .env. Buat key di aistudio.google.com, atau rekam sendiri: node suara.mjs rekaman <file>')
-  const text = `${opsi.gaya ? `Gaya bicara: ${opsi.gaya}. ` : ''}Bacakan kalimat berikut dalam bahasa Indonesia, dengan jeda jelas di antara kalimat:\n\n${kalimat.join('\n\n')}`
+  const text = `Gaya bicara: ${opsi.gaya ?? 'cepat, santai, seperti bercerita ke teman, tanpa jeda di tengah kalimat'}. Bacakan kalimat berikut dalam bahasa Indonesia, dengan jeda jelas di antara kalimat:\n\n${kalimat.join('\n\n')}`
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${opsi.model ?? 'gemini-3.8-flash-tts'}:generateContent`, {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY }, signal: AbortSignal.timeout(180000),
     body: JSON.stringify({ contents: [{ parts: [{ text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: opsi.voice ?? 'Achird' } } } } }),
@@ -84,6 +84,7 @@ async function main() {
   const masuk = mode === 'gemini' ? await gemini(kalimat, opsi) : ['-i', arg[0]], FF = await ffmpegPath()
   const jalan = (a) => { const r = spawnSync(FF, ['-v', 'error', '-y', ...a], { maxBuffer: 1 << 29 }); if (r.status !== 0) throw new Error(`ffmpeg gagal: ${r.stderr}`); return r.stdout }
   jalan([...masuk, '-af', 'loudnorm=I=-16:TP=-1.5', '-ar', '44100', '-ac', '1', '-b:a', '192k', 'voice/voice.mp3'])
+  fs.rmSync('voice/mentah.pcm', { force: true })
   const raw = jalan(['-i', 'voice/voice.mp3', '-f', 'f32le', '-ac', '1', '-ar', String(SR), '-']), x = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length - (raw.length % 4)))
   const suara = cariJeda(x), batas = bagiKalimat(kalimat, suara)
   const lines = kalimat.map((text, index) => ({ index, text, start: +batas[index][0].toFixed(3), end: +batas[index][1].toFixed(3), words: waktuKata(text, ...batas[index], suara.jeda) }))
