@@ -1,5 +1,9 @@
 # Perubahan
 
+## 1.1.2
+
+- Suara gratis (Edge) selalu putus untuk kalimat tertentu di kecepatan tertentu. Coba ulang sekarang menggeser kecepatan 1 sampai 6%, jadi kalimat itu ikut jadi.
+
 ## 1.1.1
 
 - Suara gratis (Edge) yang putus di tengah sekarang dicoba ulang sendiri sampai 8 kali.

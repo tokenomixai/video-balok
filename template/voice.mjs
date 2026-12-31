@@ -84,13 +84,17 @@ async function elevenTts(text, voice, speed) {
   if (cur) words.push([cur, ws, we])
   return { audio: Buffer.from(d.audio_base64, 'base64'), words }
 }
-/** The Edge service sometimes closes the stream halfway; the same line works a moment later. */
+/**
+ * The Edge service cuts off certain lines at certain speeds, every time: asking again for the same thing does not help,
+ * a speed 1% off does. So each new try shifts the speed a little (nobody hears it).
+ */
+const NUDGE = [0, 0.01, -0.01, 0.02, -0.02, 0.03, -0.03, 0.04, -0.04, 0.05, -0.05, 0.06]
 async function freeTts(text, voice, speed = 1) {
   for (let n = 1; ; n++) {
-    try { return await freeOnce(text, voice, speed) } catch (e) {
-      if (n === 8) die(`NETWORK: the free voice failed 8 times (${e.message}). Check the internet connection and try again, or use Fish Audio or ElevenLabs with a key.`)
-      console.log(`The free voice was cut off, trying again (${n} of 7)`)
-      await new Promise((r) => setTimeout(r, Math.min(n * 1000, 4000)))
+    try { return await freeOnce(text, voice, speed + NUDGE[n - 1]) } catch (e) {
+      if (n === NUDGE.length) die(`NETWORK: the free voice failed ${NUDGE.length} times (${e.message}). Check the internet connection and try again, or use Fish Audio or ElevenLabs with a key.`)
+      console.log(`The free voice was cut off, trying again (${n} of ${NUDGE.length - 1})`)
+      await new Promise((r) => setTimeout(r, 500))
     }
   }
 }
