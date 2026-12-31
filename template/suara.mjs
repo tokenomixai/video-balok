@@ -1,5 +1,5 @@
 // Suara dari SATU rekaman utuh, tanpa key ElevenLabs. Jalankan di folder yang berisi story.json:
-//   node suara.mjs gemini [--voice Achird] [--gaya "santai, jahil"] [--model gemini-3.8-flash-tts]   Gemini TTS, sekali panggil untuk semua kalimat
+//   node suara.mjs gemini [--voice Achird] [--gaya "santai, jahil"]   Gemini TTS, sekali panggil untuk semua kalimat
 //   node suara.mjs rekaman suara.m4a                              rekaman sendiri (baca urut, beri jeda antar kalimat)
 // Key Gemini: GEMINI_API_KEY di file .env (buat di aistudio.google.com). Jangan ditempel ke chat.
 // Hasil: voice/voice.mp3, voice/timing.json, voice/mouth.json. Waktu per kalimat dicari dari jeda,
@@ -36,7 +36,7 @@ export function bagiKalimat(teks, { mulai, selesai, jeda }) {
   const bunyi = (a, b) => b - a - jeda.reduce((s, [p, q]) => s + (p >= a && q <= b ? q - p : 0), 0)
   const biaya = (k, a, b) => { const harap = (w[k] / total) * bicara; return ((bunyi(a, b) - harap) / (0.25 * harap + 0.15)) ** 2 }
   const D = Array.from({ length: N }, () => Array(M).fill(Infinity)), asal = Array.from({ length: N }, () => Array(M).fill(-1))
-  const bonus = (j) => 3 * Math.min(1, jeda[j][1] - jeda[j][0])
+  const bonus = (j) => 6 * Math.min(1, jeda[j][1] - jeda[j][0])
   for (let k = 0; k < N - 1; k++) for (let j = k; j < M; j++) {
     if (k === 0) { D[0][j] = biaya(0, mulai, jeda[j][0]) - bonus(j); continue }
     for (let i = k - 1; i < j; i++) { const c = D[k - 1][i] + biaya(k, jeda[i][1], jeda[j][0]) - bonus(j); if (c < D[k][j]) { D[k][j] = c; asal[k][j] = i } }
@@ -63,16 +63,17 @@ async function gemini(kalimat, opsi) {
     const m = l.match(/^\s*(GEMINI_API_KEY)\s*=\s*["']?([^"'\s]+)/); if (m) process.env[m[1]] ??= m[2]
   }
   if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY belum ada di file .env. Buat key di aistudio.google.com, atau rekam sendiri: node suara.mjs rekaman <file>')
-  const text = `Gaya bicara: ${opsi.gaya ?? 'cepat, santai, seperti bercerita ke teman, tanpa jeda di tengah kalimat'}. Bacakan kalimat berikut dalam bahasa Indonesia, dengan jeda jelas di antara kalimat:\n\n${kalimat.join('\n\n')}`
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${opsi.model ?? 'gemini-3.8-flash-tts'}:generateContent`, {
+  // gaya dikirim sebagai metadata: kalau ditulis di dalam teks, Gemini ikut membacakannya
+  const content = { type: 'text', text: kalimat.join(' <short pause> '), annotations: [{ type: 'speech_metadata', style: opsi.gaya ?? 'Cepat, santai, seperti bercerita ke teman, tanpa jeda di tengah kalimat.' }] }
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY }, signal: AbortSignal.timeout(180000),
-    body: JSON.stringify({ contents: [{ parts: [{ text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: opsi.voice ?? 'Achird' } } } } }),
+    body: JSON.stringify({ model: 'gemini-3.8-flash-tts', input: [{ type: 'user_input', content: [content] }], response_format: { type: 'audio', mime_type: 'audio/wav' }, generation_config: { speech_config: [{ voice: opsi.voice ?? 'Achird' }] }, store: false }),
   })
   if (!r.ok) throw new Error(`Gemini menjawab ${r.status}: ${(await r.text()).slice(0, 300)}${r.status === 429 ? '\nJatah gratis hari ini habis. Coba besok, atau rekam sendiri.' : ''}`)
-  const d = (await r.json()).candidates?.[0]?.content?.parts?.find((p) => p.inlineData)?.inlineData
+  const d = ((await r.json()).steps ?? []).flatMap((q) => q.content ?? []).find((q) => q.type === 'audio')?.data
   if (!d) throw new Error('Gemini tidak mengirim suara. Jalankan sekali lagi.')
-  const f = path.join('voice', 'mentah.pcm'); fs.writeFileSync(f, Buffer.from(d.data, 'base64'))
-  return ['-f', 's16le', '-ar', /rate=(\d+)/.exec(d.mimeType)?.[1] ?? '24000', '-ac', '1', '-i', f]
+  fs.writeFileSync('voice/mentah.wav', Buffer.from(d, 'base64'))
+  return ['-i', 'voice/mentah.wav']
 }
 
 async function main() {
@@ -84,7 +85,7 @@ async function main() {
   const masuk = mode === 'gemini' ? await gemini(kalimat, opsi) : ['-i', arg[0]], FF = await ffmpegPath()
   const jalan = (a) => { const r = spawnSync(FF, ['-v', 'error', '-y', ...a], { maxBuffer: 1 << 29 }); if (r.status !== 0) throw new Error(`ffmpeg gagal: ${r.stderr}`); return r.stdout }
   jalan([...masuk, '-af', 'loudnorm=I=-16:TP=-1.5', '-ar', '44100', '-ac', '1', '-b:a', '192k', 'voice/voice.mp3'])
-  fs.rmSync('voice/mentah.pcm', { force: true })
+  fs.rmSync('voice/mentah.wav', { force: true })
   const raw = jalan(['-i', 'voice/voice.mp3', '-f', 'f32le', '-ac', '1', '-ar', String(SR), '-']), x = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length - (raw.length % 4)))
   const suara = cariJeda(x), batas = bagiKalimat(kalimat, suara)
   const lines = kalimat.map((text, index) => ({ index, text, start: +batas[index][0].toFixed(3), end: +batas[index][1].toFixed(3), words: waktuKata(text, ...batas[index], suara.jeda) }))
@@ -92,6 +93,7 @@ async function main() {
   const m = spawnSync(process.execPath, [path.join(path.dirname(fileURLToPath(import.meta.url)), 'mouth.mjs')], { encoding: 'utf8' })
   if (m.status !== 0) throw new Error(m.stderr)
   for (const l of lines) console.log(`${l.start.toFixed(2).padStart(6)} - ${l.end.toFixed(2).padStart(6)}  ${l.text}`)
+  for (let i = 1; i < lines.length; i++) if (lines[i].start - lines[i - 1].end < 0.2) console.log(`PERIKSA: batas kalimat ${i} dan ${i + 1} meragukan, jedanya terlalu pendek.`)
   console.log('Dengarkan voice/voice.mp3 dan cocokkan waktunya. Meleset? Rekam ulang dengan jeda lebih jelas.')
 }
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main().catch((e) => { console.error(e.message); process.exit(1) })
